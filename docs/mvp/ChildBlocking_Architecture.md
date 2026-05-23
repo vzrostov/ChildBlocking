@@ -73,7 +73,8 @@ Proposed stack:
 .NET Worker Service
 Windows Service
 Local JSON storage
-WinAPI/WTS API for blocking
+WinAPI abstraction for MVP blocking
+WTS/Sleep support later through platform abstraction
 ```
 
 The agent must:
@@ -87,6 +88,41 @@ The agent must:
 - block the computer when the limit is exhausted;
 - accept settings from the parent application when the network is available;
 - keep a local event log.
+---
+
+## Child Agent Runtime Split
+
+The Child Agent should not be a single UI application.
+
+It should be split into:
+
+```text
+ChildBlocking.Agent.Service
+  - Windows Service
+  - starts with OS
+  - tracks active time
+  - stores local config/usage/events
+  - applies blocking
+  - exposes Agent API
+
+ChildBlocking.Agent.StatusUi
+  - user-session process
+  - shows remaining / total limit
+  - shows warnings before blocking
+  - contains no critical enforcement logic
+```
+
+The Service is the source of truth.
+
+The Status UI is only a display/notification layer.
+
+If Status UI is closed:
+
+```text
+- tracking continues
+- blocking continues
+- policy remains active
+```
 
 ---
 
@@ -251,14 +287,20 @@ Time is not counted when:
 
 Blocking must be applied locally by the agent on the Child PC.
 
-Recommended levels:
+MVP blocking:
 
 ```text
 1. Warning shown to the child
 2. LockWorkStation
 3. Repeated blocking after login
+```
+
+Target / Post-MVP blocking:
+
+```text
 4. WTSDisconnectSession
 5. Sleep as a hard fallback
+6. Additional stricter modes if needed
 ```
 
 Main principle:
@@ -268,6 +310,8 @@ do not shut the computer down abruptly
 do not kill processes
 give the child time to save the game/documents
 ```
+
+The target blocking levels are preserved in the architecture, but they are not part of the current MVP implementation.
 
 ---
 
@@ -348,14 +392,15 @@ React UI should depend on ParentHost API contracts, not on platform details.
 ```text
 Child Agent + local JSON
 Parent App + React UI
-manual IP/computer name entry
+LAN auto-discovery
+manual IP/computer name entry as fallback
 local network
 ```
 
 ### Stage 2 — Convenience
 
 ```text
-device auto-discovery
+improved discovery UX
 pairing code
 improved UI
 event log

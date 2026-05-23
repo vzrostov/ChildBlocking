@@ -145,7 +145,8 @@ It is responsible for:
 ```text
 - serving the React SPA;
 - storing the list of child computers;
-- storing pairing tokens / keys;
+- storing the list of child devices;
+- storing pairing tokens / keys later, after post-MVP pairing is introduced;
 - sending settings to Child Agent;
 - receiving status from Child Agent;
 - proxying React UI requests;

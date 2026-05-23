@@ -36,6 +36,7 @@ For MVP:
 ```
 
 Authorization and anti-bypass protection are target-product requirements and are described in the TZ/post-MVP scope.
+
 ---
 
 ## Platform Abstraction
@@ -74,6 +75,51 @@ Windows idle/session APIs
 ```
 
 This makes it possible to add macOS/Linux support later by replacing the platform layer.
+---
+
+## Agent Service and Status UI Split
+
+The Child Agent must be split into two runtime parts:
+
+```text
+ChildBlocking.Agent.Service
+  - runs as Windows Service
+  - tracks time
+  - applies blocking
+  - stores local state
+  - exposes local/LAN API
+
+ChildBlocking.Agent.StatusUi
+  - runs in the user session
+  - shows remaining / total limit
+  - shows warnings
+  - contains no critical enforcement logic
+```
+
+The Windows Service must not depend on the UI process.
+
+If the Status UI is closed or crashes:
+
+```text
+- time tracking continues
+- blocking continues
+- local state continues to be saved
+```
+
+Communication between Service and Status UI should go through a local IPC boundary:
+
+```text
+- named pipes
+- localhost HTTP
+- gRPC over localhost
+```
+
+For MVP, the simplest acceptable option is:
+
+```text
+Service exposes local status endpoint
+StatusUi reads status periodically
+```
 
 ---
 

@@ -4,7 +4,7 @@
 
 The application is intended for home use. The expected load is minimal: only a few database writes per day.
 
-A Windows client part is not currently planned. The interface is SPA-only.
+A full user-facing Windows client is not currently planned. The parent interface is SPA-based, but a local ChildAgent service is required on the child computer.
 
 ---
 
@@ -103,10 +103,10 @@ Pros:
 - simple start;
 - little boilerplate;
 - works well with React SPA;
-- SQLite through EF Core;
-- native SignalR;
+- good fit for ParentHost;
 - can run on Windows / Linux / macOS;
-- fits Docker well.
+- JSON storage is simple for MVP;
+- SQLite/EF Core and SignalR remain available later.
 
 Cons:
 
@@ -212,14 +212,20 @@ Technically elegant, but overkill for a home MVP.
 
 ---
 
-## Final Decision for Now
+## Final Decision for Current MVP
 
 ```text
-Backend:
+ParentHost:
 - ASP.NET Core Minimal API
-- EF Core
-- SQLite
-- SignalR
+- local JSON config
+- REST API for React UI
+- LAN communication with ChildAgent
+
+ChildAgent:
+- .NET Worker Service
+- local JSON config/usage/events
+- platform abstraction for session/idle/blocking
+- local/LAN Agent API
 
 Frontend:
 - React
@@ -228,11 +234,26 @@ Frontend:
 
 Deploy:
 - local launch
-- Docker optional
+- Windows Service for ChildAgent
+```
 
-Scaling path:
-- SQLite at the start
-- PostgreSQL later, if real load appears
+## Target / Post-MVP Options
+
+```text
+Storage:
+- SQLite after JSON becomes insufficient
+- PostgreSQL only if a real central server/SaaS appears
+
+Realtime:
+- SignalR later for live updates between ParentHost and React UI
+
+Security:
+- pairing token
+- signed commands
+- JWT/accounts only with cloud backend
+
+Deployment:
+- Docker optional for server/cloud phase
 ```
 
 

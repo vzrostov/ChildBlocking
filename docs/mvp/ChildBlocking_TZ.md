@@ -255,7 +255,7 @@ The computer will be blocked.
 
 ## Parent Interface
 
-For MVP, it is better to build a web panel rather than a separate Windows application.
+For the target product baseline, it is better to build a web panel rather than a separate Windows application.
 
 Functions:
 
@@ -390,7 +390,7 @@ Windows has Assigned Access for restricting a device to a kiosk/restricted exper
 
 ## Recommended Blocking Method
 
-For MVP, it is better to use a combination:
+For the target product, it is better to use a combination:
 
 ```text
 1. Warn at 15, 5, and 1 minute.
@@ -410,6 +410,16 @@ Hard lock level 3: Sleep
 ```
 
 This approach is safer than immediately shutting down the computer or disabling devices.
+
+Current MVP uses only:
+
+```text
+- warnings
+- LockWorkStation
+- repeated LockWorkStation after login
+```
+
+WTSDisconnectSession and Sleep fallback are target/post-MVP features.
 
 ---
 
@@ -772,9 +782,9 @@ Future macOS/Linux implementations can replace only platform-specific services w
 
 ---
 
-## Final Solution
+## Final Target Solution
 
-Best solution:
+Best target solution:
 
 ```text
 Native Windows client on .NET:

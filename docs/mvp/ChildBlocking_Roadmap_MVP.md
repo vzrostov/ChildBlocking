@@ -236,7 +236,8 @@ Tasks:
 Result:
 
 ```text
-The parent does not need to enter the IP address manually
+The parent does not need to enter the IP address manually.
+Manual IP/name entry remains available as a fallback.
 ```
 
 ---
