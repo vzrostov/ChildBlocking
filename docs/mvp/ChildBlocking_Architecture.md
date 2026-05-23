@@ -8,12 +8,16 @@ The goal is to build an application that limits a child’s computer usage time.
 
 Important decisions at the current stage:
 
+- this document describes the current MVP architecture;
+- the ideal/target specification is kept separately in the TZ document;
 - access to the computer itself must be restricted, not just internet access;
 - offline games must also be blocked;
 - the agent on the child’s computer must work without network access;
 - configuration must be performed from the parent’s computer;
 - the computers are in the same local network;
-- a cloud backend and central database are not required at the MVP stage.
+- a cloud backend and central database are not required at the MVP stage;
+- authorization/authentication is not included in MVP;
+- strong anti-bypass/tamper-protection is not included in MVP.
 
 ---
 
@@ -278,6 +282,62 @@ Child Agent: required
 Local JSON storage: enough for MVP
 LAN communication: enough
 ```
+---
+
+## Platform Abstraction Approach
+
+The first MVP implementation is Windows-focused, but the design must not hard-code all business logic into Windows-specific APIs.
+
+The Child Agent should be split into:
+
+```text
+Agent Core
+  - policy logic
+  - time calculation
+  - remaining time calculation
+  - warning logic
+  - state machine
+  - persistence orchestration
+
+Platform Layer
+  - session detection
+  - idle detection
+  - locking/blocking implementation
+  - OS service hosting
+  - status UI integration
+```
+
+Recommended interfaces:
+
+```text
+ISessionStateProvider
+IIdleStateProvider
+IBlockingService
+IStatusUiService
+ILocalStorage
+IAgentApiHost
+IDiscoveryService
+```
+
+Windows MVP implementations:
+
+```text
+WindowsSessionStateProvider
+WindowsIdleStateProvider
+WindowsBlockingService
+WindowsServiceHost
+WindowsStatusUi
+```
+
+Future macOS/Linux support should be added by creating new platform implementations, not by rewriting the Agent Core.
+
+The same principle applies to ParentHost and storage:
+
+```text
+Storage should be hidden behind interfaces.
+LAN discovery should be hidden behind an abstraction.
+React UI should depend on ParentHost API contracts, not on platform details.
+```
 
 ---
 
@@ -309,6 +369,8 @@ SQLite instead of JSON
 config file signing
 protection against system time changes
 protection against service termination
+basic tamper-protection
+authorization/pairing hardening
 ```
 
 ### Stage 4 — Server

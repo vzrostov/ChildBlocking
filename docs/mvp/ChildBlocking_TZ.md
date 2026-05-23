@@ -1,5 +1,33 @@
 # Child Computer Time Limiting Program
 
+## Document Status
+
+This document describes the **ideal / target technical specification** for the full ChildBlocking product.
+
+It is **not the MVP scope document**.
+
+The current MVP is described separately in:
+
+```text
+ChildBlocking_Architecture.md
+ChildBlocking_Roadmap_MVP.md
+Child_Blocking_Logic.md
+Parent_MiniBackend_Rationale.md
+```
+
+Important MVP exclusions:
+
+```text
+- no cloud backend in MVP
+- no central database in MVP
+- no user authorization/authentication in MVP
+- no strong anti-bypass/tamper-protection in MVP
+- no WTSDisconnectSession in MVP
+- no Sleep fallback in MVP
+```
+
+This document may contain future/target features such as cloud backend, JWT authorization, PostgreSQL, remote management, stronger tamper protection, and advanced blocking levels.
+
 ## Technical Specification and Architectural Solution
 
 Target platform: **Windows 10+**
@@ -385,9 +413,61 @@ This approach is safer than immediately shutting down the computer or disabling 
 
 ---
 
-## 7. Protection Against Bypass
+## 7. Authorization and Security Model
 
-The system must include:
+Authorization is a **target/full-product requirement**, not an MVP requirement.
+
+For MVP:
+
+```text
+- no user accounts
+- no JWT
+- no cloud authentication
+- no formal authorization model
+- LAN control is assumed to be trusted during early development
+```
+
+For the target product:
+
+```text
+- parent account authorization
+- child/device identity
+- device token
+- signed commands
+- JWT or equivalent access tokens
+- secure pairing between parent and child devices
+- token rotation/reset
+- audit log for administrative actions
+```
+
+The target system must ensure that only an authorized parent can:
+
+```text
+- change limits
+- extend time
+- manually lock/unlock
+- view usage history
+- modify device settings
+```
+
+---
+
+## 8. Protection Against Bypass
+
+This section describes the **target/full-product anti-bypass model**.
+
+Strong bypass/tamper protection is **not included in MVP**.
+
+For MVP, the expected assumption is:
+
+```text
+- the child Windows account is not an administrator
+- the agent is installed by the parent/admin
+- basic service autostart is enough
+- advanced tamper protection is deferred
+```
+
+The target system must include:
 
 - client installation only with administrator privileges;
 - Windows Service starts automatically;
@@ -403,9 +483,22 @@ Most importantly: the child’s Windows account must not have administrator righ
 
 ---
 
-## 8. Minimal MVP
+## 9. Target Product Baseline / Legacy Cloud MVP Concept
 
-### MVP Features
+This section is not the current local MVP scope.
+
+It describes an older/cloud-oriented baseline concept for the target product and should not be used as the implementation scope for the current MVP.
+
+The current MVP scope is defined in:
+
+```text
+ChildBlocking_Architecture.md
+ChildBlocking_Roadmap_MVP.md
+Child_Blocking_Logic.md
+Parent_MiniBackend_Rationale.md
+```
+
+### Target / Legacy Baseline Features
 
 1. Register the child’s device.
 2. Authorize the client on the server.
@@ -418,7 +511,7 @@ Most importantly: the child’s Windows account must not have administrator righ
 9. Offline mode using the last known policy.
 10. Event log.
 
-### MVP Stack
+### Target / Legacy Baseline Stack
 
 ```text
 Client:
@@ -453,7 +546,7 @@ Realtime: SignalR
 
 ---
 
-## 9. Example User Scenarios
+## 10. Example User Scenarios
 
 ### Scenario 1 — Normal Day
 
@@ -493,7 +586,7 @@ Realtime: SignalR
 
 ---
 
-## 10. Proposed Component Structure
+## 11. Proposed Component Structure
 
 ```text
 ChildAgent.Service
@@ -531,7 +624,7 @@ Backend
 
 ---
 
-## 11. Data Model
+## 12. Data Model
 
 ### Child
 
@@ -602,7 +695,7 @@ CreatedAt
 
 ---
 
-## 12. Important Technical Requirements
+## 13. Important Technical Requirements
 
 ### Reliability
 
@@ -629,7 +722,7 @@ CreatedAt
 
 ---
 
-## 13. What Should Not Be Done
+## 14. What Should Not Be Done
 
 Not recommended:
 
@@ -642,6 +735,40 @@ Not recommended:
 - build a kernel driver for MVP.
 
 Disabling devices through Device Manager/API is possible, but risky: it can lead to unstable behavior, permission issues, false positives, and poor UX. For the first version, it is better to use standard Windows session-blocking mechanisms.
+
+---
+
+## Platform Abstraction Requirement
+
+Although the first implementation is Windows-focused, all major components should be decomposed so that macOS/Linux support can be added later.
+
+The agent must avoid placing business logic directly inside Windows-specific code.
+
+Recommended abstraction boundaries:
+
+```text
+ITimeTracker
+ISessionStateProvider
+IIdleStateProvider
+IBlockingService
+IStatusUiService
+ILocalStorage
+IAgentApiHost
+IDiscoveryService
+```
+
+Windows implementation:
+
+```text
+WindowsSessionStateProvider
+WindowsIdleStateProvider
+WindowsBlockingService
+WindowsServiceHost
+WindowsTrayStatusUi
+```
+
+Future macOS/Linux implementations can replace only platform-specific services while keeping the core business logic unchanged.
+
 
 ---
 

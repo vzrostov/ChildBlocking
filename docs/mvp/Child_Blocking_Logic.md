@@ -26,6 +26,55 @@ Child Agent:
 
 ParentHost can change the policy, extend time, or send manual commands, but the actual enforcement is always performed locally by the Child Agent.
 
+For MVP:
+
+```text
+- no user authorization/authentication
+- no strong anti-bypass/tamper-protection
+- trusted home LAN assumption
+- non-admin child Windows account assumption
+```
+
+Authorization and anti-bypass protection are target-product requirements and are described in the TZ/post-MVP scope.
+---
+
+## Platform Abstraction
+
+Blocking logic must stay independent from Windows-specific APIs.
+
+Agent Core should depend on interfaces:
+
+```text
+ISessionStateProvider
+IIdleStateProvider
+IBlockingService
+IStatusUiService
+ILocalStorage
+```
+
+For Windows MVP:
+
+```text
+ISessionStateProvider → WindowsSessionStateProvider
+IIdleStateProvider    → WindowsIdleStateProvider
+IBlockingService      → WindowsBlockingService
+IStatusUiService      → WindowsStatusUi
+ILocalStorage         → JsonFileStorage
+```
+
+The business rules must not directly call WinAPI.
+
+Only the Windows platform layer should call:
+
+```text
+LockWorkStation
+WTS APIs later
+Windows service APIs
+Windows idle/session APIs
+```
+
+This makes it possible to add macOS/Linux support later by replacing the platform layer.
+
 ---
 
 ## Time Counters
@@ -213,6 +262,8 @@ Forced logout
 Shutdown
 Process killing
 Device disabling
+Strong anti-bypass/tamper-protection
+Authorization/authentication
 ```
 
 ---

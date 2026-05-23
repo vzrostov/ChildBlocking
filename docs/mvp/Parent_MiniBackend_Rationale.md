@@ -16,6 +16,9 @@ Child PC
 
 A cloud backend and central database are not needed at this stage.
 
+For MVP, user authorization/authentication and strong anti-bypass/tamper-protection are also out of scope.
+They belong to the target TZ/post-MVP scope.
+
 ---
 
 ## Why React SPA Alone Is Not Enough

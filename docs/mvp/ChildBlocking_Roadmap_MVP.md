@@ -23,7 +23,14 @@ Network: LAN
 Storage: JSON files
 Cloud backend: no
 Central database: no
+Authorization/authentication: no
+Strong anti-bypass/tamper-protection: no
 ```
+
+The MVP assumes a trusted home LAN and a non-admin child Windows account.
+
+Authorization and strong anti-bypass protection are target-product features and must be described in the TZ, not implemented in MVP.
+
 
 ---
 
@@ -47,6 +54,41 @@ Result:
 - ParentHost can run locally
 - React UI opens
 - Shared contains DTOs/contracts
+```
+---
+
+## Phase 0.5 — Platform Abstraction Skeleton
+
+Goal: keep the core logic independent from Windows-specific APIs.
+
+Create interfaces:
+
+```text
+ISessionStateProvider
+IIdleStateProvider
+IBlockingService
+IStatusUiService
+ILocalStorage
+IAgentApiHost
+IDiscoveryService
+```
+
+Create Windows implementations for MVP:
+
+```text
+WindowsSessionStateProvider
+WindowsIdleStateProvider
+WindowsBlockingService
+WindowsStatusUi
+WindowsServiceHost
+```
+
+Result:
+
+```text
+Agent Core contains business logic.
+Windows-specific details stay in the platform layer.
+Future macOS/Linux support can be added without rewriting Agent Core.
 ```
 
 ---
@@ -215,14 +257,20 @@ Tasks:
 Minimum endpoints:
 
 ```text
-GET  /api/children
-POST /api/children
-GET  /api/children/{id}/status
-PUT  /api/children/{id}/config
-GET  /api/children/{id}/config
-POST /api/children/{id}/extend
-POST /api/children/{id}/lock
-POST /api/children/{id}/unlock
+GET    /api/children
+POST   /api/children
+DELETE /api/children/{id}
+
+GET    /api/children/{id}/status
+GET    /api/children/{id}/config
+PUT    /api/children/{id}/config
+POST   /api/children/{id}/extend
+POST   /api/children/{id}/lock
+POST   /api/children/{id}/unlock
+GET    /api/children/{id}/events
+
+GET    /api/discovery
+POST   /api/children/{id}/pair
 ```
 
 Result:
@@ -257,22 +305,39 @@ The parent can manage the limit through UI
 
 ---
 
-## Phase 7 — Pairing / Basic Protection
+## Phase 7 — Reserved for Post-MVP Pairing / Basic Protection
 
-Goal: prevent anyone in the LAN from changing limits.
+This phase is intentionally **not included in MVP**.
 
 For MVP:
+
+```text
+- no authorization/authentication
+- no pairing token enforcement
+- trusted home LAN assumption
+- non-admin child Windows account assumption
+```
+
+Post-MVP goal:
+
+```text
+Prevent anyone in the LAN from changing limits.
+```
+
+Post-MVP tasks:
 
 ```text
 - pairing token on Child Agent
 - ParentHost stores the token
 - all commands are authorized using the token
+- token reset/rotation
+- log failed authorization attempts
 ```
 
-Result:
+Post-MVP result:
 
 ```text
-Only the paired ParentHost can change settings
+Only the paired ParentHost can change settings.
 ```
 
 ---
@@ -326,17 +391,18 @@ Test scenarios:
 # Recommended Development Order
 
 ```text
-1. Child Agent local config/usage
-2. Time tracking
-3. LockWorkStation blocking
-4. Child Agent Status UI: remaining / total limit
-5. Child Agent API
-6. Child Agent auto-discovery
-7. ParentHost
-8. React UI
-9. Pairing token
-10. Windows Service install
-11. Testing
+1. Platform abstraction skeleton
+2. Child Agent local config/usage
+3. Time tracking
+4. LockWorkStation blocking
+5. Child Agent Status UI: remaining / total limit
+6. Child Agent API
+7. Child Agent auto-discovery
+8. ParentHost
+9. React UI
+10. Post-MVP pairing boundary placeholder only
+11. Windows Service install
+12. Testing
 ```
 
 ---
@@ -355,3 +421,23 @@ MVP is ready when:
 - React UI shows status and remaining time
 - Settings survive reboot
 ```
+
+
+---
+
+# Explicitly Out of MVP Scope
+
+```text
+- cloud backend
+- central database
+- user authorization/authentication
+- JWT
+- strong anti-bypass/tamper-protection
+- WTSDisconnectSession enforcement
+- Sleep fallback
+- forced logout
+- process killing
+- device disabling
+```
+
+These items belong to the ideal/target TZ or post-MVP roadmap.

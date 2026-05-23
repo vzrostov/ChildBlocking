@@ -8,30 +8,40 @@ A Windows client part is not currently planned. The interface is SPA-only.
 
 ---
 
-## Currently Selected Stack
+## Currently Selected MVP Stack
 
 ```text
-Backend: ASP.NET Core Minimal API
-DB: SQLite
-Realtime: SignalR
+ParentHost: ASP.NET Core Minimal API
+ChildAgent: .NET Worker Service
+ChildAgent storage: JSON files
+ParentHost storage: JSON file
 UI: React + TypeScript + Vite
-Deploy: regular launch or Docker
+Network: LAN
+Cloud backend: no
+Central DB: no
+Authorization/authentication: no
+Strong anti-bypass/tamper-protection: no
+Deploy: regular local launch
 ```
+
+SQLite, SignalR, PostgreSQL, JWT, and cloud backend are post-MVP options.
+
 
 ---
 
-## Why SQLite
+## Why JSON First, SQLite Later
 
 PostgreSQL is not needed at the start.
 
-SQLite is a better fit because:
+For the MVP, JSON files are enough because:
 
 - the load is very small;
-- no separate database server is needed;
-- the database is a single file;
-- installation and backup are simpler;
-- it works on Windows / Linux / macOS;
-- it can later be replaced with PostgreSQL.
+- there is no central server;
+- the Child Agent is the source of truth;
+- local config/usage/events are simple;
+- installation and debugging are easier.
+
+SQLite is a good post-MVP step if JSON files become insufficient.
 
 Main rule: do not bind business logic directly to SQLite.
 
@@ -51,9 +61,11 @@ without rewriting the whole application.
 
 ---
 
-## Why SignalR Is Kept
+## SignalR Status
 
-SignalR is not mandatory, but it is kept for live updates.
+SignalR is not required for the current local MVP.
+
+It can be added later for live updates between ParentHost and React UI.
 
 SignalR role:
 
@@ -222,3 +234,24 @@ Scaling path:
 - SQLite at the start
 - PostgreSQL later, if real load appears
 ```
+
+
+---
+
+## Platform Abstraction Requirement
+
+The first implementation is Windows-focused, but the codebase should support future macOS/Linux implementations.
+
+Use abstractions for platform-specific behavior:
+
+```text
+ISessionStateProvider
+IIdleStateProvider
+IBlockingService
+IStatusUiService
+ILocalStorage
+IDiscoveryService
+```
+
+Windows-specific code must stay in Windows implementations only.
+Agent Core should remain platform-independent.
