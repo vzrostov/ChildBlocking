@@ -1,5 +1,9 @@
 # Rationale for the Parent-level Mini-backend
 
+> Documentation index: see `README.md`.
+
+---
+
 ## Context
 
 For MVP, the selected local architecture is:

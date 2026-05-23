@@ -1,5 +1,9 @@
 # Stack Selection Summary for ChildBlocking
 
+> Documentation index: see `README.md`.
+
+---
+
 ## Context
 
 The application is intended for home use. The expected load is minimal: only a few database writes per day.
@@ -259,20 +263,13 @@ Deployment:
 
 ---
 
-## Platform Abstraction Requirement
+## Platform Abstraction Reference
 
-The first implementation is Windows-focused, but the codebase should support future macOS/Linux implementations.
+Platform abstraction is an architectural requirement, not a stack-specific decision.
 
-Use abstractions for platform-specific behavior:
+Details are defined in:
 
 ```text
-ISessionStateProvider
-IIdleStateProvider
-IBlockingService
-IStatusUiService
-ILocalStorage
-IDiscoveryService
+ChildBlocking_Architecture.md → Platform Abstraction Approach
 ```
 
-Windows-specific code must stay in Windows implementations only.
-Agent Core should remain platform-independent.

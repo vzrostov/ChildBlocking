@@ -2,6 +2,10 @@
 
 ## Project: ChildBlocking
 
+> Documentation index: see `README.md`.
+
+---
+
 ## MVP Architecture
 
 ```text
@@ -55,40 +59,23 @@ Result:
 - React UI opens
 - Shared contains DTOs/contracts
 ```
+
 ---
 
 ## Phase 0.5 — Platform Abstraction Skeleton
 
-Goal: keep the core logic independent from Windows-specific APIs.
-
-Create interfaces:
+Goal: create the interfaces defined in:
 
 ```text
-ISessionStateProvider
-IIdleStateProvider
-IBlockingService
-IStatusUiService
-ILocalStorage
-IAgentApiHost
-IDiscoveryService
+ChildBlocking_Architecture.md → Platform Abstraction Approach
 ```
 
-Create Windows implementations for MVP:
+MVP result:
 
 ```text
-WindowsSessionStateProvider
-WindowsIdleStateProvider
-WindowsBlockingService
-WindowsStatusUi
-WindowsServiceHost
-```
-
-Result:
-
-```text
-Agent Core contains business logic.
-Windows-specific details stay in the platform layer.
-Future macOS/Linux support can be added without rewriting Agent Core.
+- Agent Core contains business logic
+- Windows-specific details stay in the platform layer
+- future macOS/Linux support can be added without rewriting Agent Core
 ```
 
 ---

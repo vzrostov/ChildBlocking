@@ -2,6 +2,10 @@
 
 ## Project: ChildBlocking
 
+> Documentation index: see `README.md`.
+
+---
+
 ## Context
 
 The goal is to build an application that limits a child’s computer usage time.
@@ -88,6 +92,7 @@ The agent must:
 - block the computer when the limit is exhausted;
 - accept settings from the parent application when the network is available;
 - keep a local event log.
+
 ---
 
 ## Child Agent Runtime Split
@@ -115,6 +120,37 @@ ChildBlocking.Agent.StatusUi
 The Service is the source of truth.
 
 The Status UI is only a display/notification layer.
+
+Child UI is also platform-dependent and should be discussed later.
+
+For Windows, possible UI forms include:
+
+```text
+- small window
+- tray bubble/notification
+- toast notification
+- control panel / small dashboard
+- overlay-like status widget
+```
+
+For macOS/Linux, the same role should be implemented using native platform UI mechanisms.
+
+Communication between Service and Status UI should go through a local IPC boundary:
+
+```text
+- named pipes
+- localhost HTTP
+- gRPC over localhost
+```
+
+For MVP, the simplest acceptable option is:
+
+```text
+Service exposes local status endpoint.
+StatusUi reads status periodically.
+```
+
+The exact IPC mechanism should be discussed later.
 
 If Status UI is closed:
 
@@ -326,6 +362,7 @@ Child Agent: required
 Local JSON storage: enough for MVP
 LAN communication: enough
 ```
+
 ---
 
 ## Platform Abstraction Approach

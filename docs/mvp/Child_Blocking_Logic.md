@@ -2,6 +2,10 @@
 
 ## Project: ChildBlocking
 
+> Documentation index: see `README.md`.
+
+---
+
 ## Purpose
 
 This document describes the blocking logic for the Child Agent.
@@ -39,87 +43,34 @@ Authorization and anti-bypass protection are target-product requirements and are
 
 ---
 
-## Platform Abstraction
+## Platform Abstraction Reference
 
-Blocking logic must stay independent from Windows-specific APIs.
-
-Agent Core should depend on interfaces:
+Platform abstraction details are defined in:
 
 ```text
-ISessionStateProvider
-IIdleStateProvider
-IBlockingService
-IStatusUiService
-ILocalStorage
+ChildBlocking_Architecture.md → Platform Abstraction Approach
 ```
 
-For Windows MVP:
+This document only defines blocking behavior and Agent Core logic.
 
-```text
-ISessionStateProvider → WindowsSessionStateProvider
-IIdleStateProvider    → WindowsIdleStateProvider
-IBlockingService      → WindowsBlockingService
-IStatusUiService      → WindowsStatusUi
-ILocalStorage         → JsonFileStorage
-```
-
-The business rules must not directly call WinAPI.
-
-Only the Windows platform layer should call:
-
-```text
-LockWorkStation
-WTS APIs later
-Windows service APIs
-Windows idle/session APIs
-```
-
-This makes it possible to add macOS/Linux support later by replacing the platform layer.
 ---
 
-## Agent Service and Status UI Split
+## Agent Service and Status UI Reference
 
-The Child Agent must be split into two runtime parts:
-
-```text
-ChildBlocking.Agent.Service
-  - runs as Windows Service
-  - tracks time
-  - applies blocking
-  - stores local state
-  - exposes local/LAN API
-
-ChildBlocking.Agent.StatusUi
-  - runs in the user session
-  - shows remaining / total limit
-  - shows warnings
-  - contains no critical enforcement logic
-```
-
-The Windows Service must not depend on the UI process.
-
-If the Status UI is closed or crashes:
+Runtime split details are defined in:
 
 ```text
-- time tracking continues
-- blocking continues
-- local state continues to be saved
+ChildBlocking_Architecture.md → Child Agent Runtime Split
 ```
 
-Communication between Service and Status UI should go through a local IPC boundary:
+Behavioral rule for this document:
 
 ```text
-- named pipes
-- localhost HTTP
-- gRPC over localhost
+- Status UI contains no enforcement logic
+- closing Status UI must not stop tracking or blocking
+- Service remains the source of truth
 ```
 
-For MVP, the simplest acceptable option is:
-
-```text
-Service exposes local status endpoint
-StatusUi reads status periodically
-```
 
 ---
 
