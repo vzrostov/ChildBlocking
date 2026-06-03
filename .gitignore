@@ -1,0 +1,14 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+
+# Runtime data
+**/data/
+
+# OS
+.DS_Store
+Thumbs.db
