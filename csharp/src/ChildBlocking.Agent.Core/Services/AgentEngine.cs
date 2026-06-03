@@ -59,6 +59,20 @@ public sealed class AgentEngine
         }
 
         var remaining = _calculator.CalculateRemainingSeconds(policy, usage);
+
+        if (usage.IsManualLocked && session.IsUserLoggedIn && !session.IsLocked)
+        {
+            await _usageStorage.SaveAsync(usage, cancellationToken);
+            await _eventLog.AppendAsync(new EventLogItem
+            {
+                Timestamp = _clock.UtcNow,
+                EventType = "ManualLockApplied",
+                Message = "Manual lock is active. Locking workstation."
+            }, cancellationToken);
+            await _blockingService.LockAsync(cancellationToken);
+            return BuildStatus(policy, usage, session, idle, remaining, shouldBlock: true);
+        }
+
         var shouldBlock = remaining <= 0 && session.IsUserLoggedIn && !session.IsLocked;
 
         if (shouldBlock)
@@ -109,6 +123,37 @@ public sealed class AgentEngine
         }, cancellationToken);
     }
 
+
+    public async Task ManualLockAsync(CancellationToken cancellationToken)
+    {
+        var usage = await _usageStorage.LoadAsync(cancellationToken);
+        usage = usage with { IsManualLocked = true };
+        await _usageStorage.SaveAsync(usage, cancellationToken);
+
+        await _eventLog.AppendAsync(new EventLogItem
+        {
+            Timestamp = _clock.UtcNow,
+            EventType = "ManualLock",
+            Message = "Manual lock command was received."
+        }, cancellationToken);
+
+        await _blockingService.LockAsync(cancellationToken);
+    }
+
+    public async Task ManualUnlockAsync(CancellationToken cancellationToken)
+    {
+        var usage = await _usageStorage.LoadAsync(cancellationToken);
+        usage = usage with { IsManualLocked = false };
+        await _usageStorage.SaveAsync(usage, cancellationToken);
+
+        await _eventLog.AppendAsync(new EventLogItem
+        {
+            Timestamp = _clock.UtcNow,
+            EventType = "ManualUnlock",
+            Message = "Manual lock flag was cleared."
+        }, cancellationToken);
+    }
+
     private static AgentStatus BuildStatus(
         PolicyConfig policy,
         UsageState usage,
@@ -117,7 +162,9 @@ public sealed class AgentEngine
         int remaining,
         bool shouldBlock)
     {
-        var state = shouldBlock
+        var state = usage.IsManualLocked
+            ? BlockingState.ManualLocked
+            : shouldBlock
             ? BlockingState.LimitExceeded
             : remaining <= 0
                 ? BlockingState.Locked
