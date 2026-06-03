@@ -1,0 +1,15 @@
+--- a/csharp/src/ChildBlocking.Agent.Service/appsettings.json
++++ b/csharp/src/ChildBlocking.Agent.Service/appsettings.json
+@@ -6,6 +6,10 @@
+     }
+   },
+   "ChildBlocking": {
+-    "DataDirectory": "data"
+-  }
++    "DataDirectory": "data",
++    "HttpPort": 5055,
++    "DiscoveryPort": 5056,
++    "EnableRealBlocking": false
++  },
++  "Urls": "http://0.0.0.0:5055"
+ }

@@ -1,0 +1,93 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 280px;
+  padding: 16px;
+  background: #222;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar button,
+.sidebar input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+button {
+  padding: 8px;
+  cursor: pointer;
+}
+
+button.selected {
+  font-weight: bold;
+}
+
+main {
+  flex: 1;
+  padding: 24px;
+}
+
+.card {
+  background: white;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.remaining {
+  font-size: 40px;
+  font-weight: bold;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+label {
+  display: block;
+  margin-bottom: 12px;
+}
+
+input {
+  padding: 8px;
+  margin-top: 4px;
+}
+
+.error {
+  background: #fee;
+  border: 1px solid #d99;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.discovered {
+  background: #333;
+  padding: 8px;
+  border-radius: 4px;
+  margin-top: 6px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+td, th {
+  border-bottom: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+}

@@ -1,0 +1,20 @@
+--- a/csharp/src/ChildBlocking.Agent.Core/Services/UsageCalculator.cs
++++ b/csharp/src/ChildBlocking.Agent.Core/Services/UsageCalculator.cs
+@@ -21,7 +21,8 @@
+             && !session.IsLocked
+             && !session.IsSleeping
+             && !idle.IsIdle
+-            && remaining > 0;
++            && remaining > 0
++            && !usage.IsManualLocked;
+     }
+ 
+     public UsageState ResetIfDateChanged(UsageState usage, DateOnly currentDate)
+@@ -36,6 +37,7 @@
+             Date = currentDate,
+             UsedTodaySeconds = 0,
+             ExtraTimeSeconds = 0,
++            IsManualLocked = false,
+             WarningsShown = []
+         };
+     }
