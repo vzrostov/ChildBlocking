@@ -21,7 +21,8 @@ public sealed class UsageCalculator
             && !session.IsLocked
             && !session.IsSleeping
             && !idle.IsIdle
-            && remaining > 0;
+            && remaining > 0
+            && !usage.IsManualLocked;
     }
 
     public UsageState ResetIfDateChanged(UsageState usage, DateOnly currentDate)
@@ -36,6 +37,7 @@ public sealed class UsageCalculator
             Date = currentDate,
             UsedTodaySeconds = 0,
             ExtraTimeSeconds = 0,
+            IsManualLocked = false,
             WarningsShown = []
         };
     }

@@ -2,15 +2,15 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChildBlocking.Shared", "csharp\\src\\ChildBlocking.Shared\\ChildBlocking.Shared.csproj", "{344C3047-81CC-462C-96A3-D008ED2DF427}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChildBlocking.Shared", "src\\ChildBlocking.Shared\\ChildBlocking.Shared.csproj", "{344C3047-81CC-462C-96A3-D008ED2DF427}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChildBlocking.Agent.Core", "csharp\\src\\ChildBlocking.Agent.Core\\ChildBlocking.Agent.Core.csproj", "{DE627C2B-3614-464E-AE85-298097D5766E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChildBlocking.Agent.Core", "src\\ChildBlocking.Agent.Core\\ChildBlocking.Agent.Core.csproj", "{DE627C2B-3614-464E-AE85-298097D5766E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChildBlocking.Agent.Windows", "csharp\\src\\ChildBlocking.Agent.Windows\\ChildBlocking.Agent.Windows.csproj", "{B399C89C-A403-4587-BEB9-B26AC7A47899}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChildBlocking.Agent.Windows", "src\\ChildBlocking.Agent.Windows\\ChildBlocking.Agent.Windows.csproj", "{B399C89C-A403-4587-BEB9-B26AC7A47899}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChildBlocking.Agent.Service", "csharp\\src\\ChildBlocking.Agent.Service\\ChildBlocking.Agent.Service.csproj", "{6F8EBBBB-CC69-449A-ACDE-12225CF4BEB8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChildBlocking.Agent.Service", "src\\ChildBlocking.Agent.Service\\ChildBlocking.Agent.Service.csproj", "{6F8EBBBB-CC69-449A-ACDE-12225CF4BEB8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChildBlocking.Agent.Core.Tests", "csharp\\tests\\ChildBlocking.Agent.Core.Tests\\ChildBlocking.Agent.Core.Tests.csproj", "{D412EB5E-122D-4E1A-9392-28D672C83989}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChildBlocking.Agent.Core.Tests", "tests\\ChildBlocking.Agent.Core.Tests\\ChildBlocking.Agent.Core.Tests.csproj", "{D412EB5E-122D-4E1A-9392-28D672C83989}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
